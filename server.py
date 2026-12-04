@@ -1,6 +1,7 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request
 import mysql.connector
 from mysql.connector import Error
+
 app = Flask(__name__)
 
 DB_CONFIG = { #cấu hình database 
@@ -10,16 +11,16 @@ DB_CONFIG = { #cấu hình database
     'database': 'iot_sensor_db',
     'port': 3306
 }
-def insert_sensor_data(lux, status):
+def insert_sensor_data(lux, status, recorded_at):
     connection = None
     try:
         connection = mysql.connector.connect(**DB_CONFIG)
-        if connection.is_connected():
+        if connection.is_connected(): 
             cursor = connection.cursor()
-            query = "INSERT INTO light_logs (lux, status) VALUES (%s, %s)"      #hàm ghi lux với status vào bảng light_logs trong workbench
-            cursor.execute(query, (lux, status))        
+            query = "INSERT INTO light_logs (lux, status, recorded_at) VALUES (%s, %s, %s)"      #hàm ghi lux với status vào bảng light_logs trong workbench
+            cursor.execute(query, (lux, status, recorded_at))        
             connection.commit()
-            print(f">>> [DB] Da luu vao MySQL: lux={lux}, status={status}")
+            print(f">>> [DB] Da luu vao MySQL: lux={lux}, status={status}, recorded_at={recorded_at}")
             cursor.close()
     except Error as e:
         print(f">>> [DB Lỗi] Khong the ghi vao MySQL: {e}")
@@ -37,7 +38,7 @@ def receive_data():
     print(">>> Nhan duoc du lieu tu ESP32:", content)
     # kiểm tra có dữ liệu, có trường 'status' và có trường 'lux'
     if content and 'status' in content and 'lux' in content:
-        insert_sensor_data(content['lux'], content['status'])
+        insert_sensor_data(content['lux'], content['status'], content.get('timestamp'))  # Ghi dữ liệu vào MySQL
         return '', 200
     else:
         return '', 400
