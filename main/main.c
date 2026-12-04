@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define SERVER_URL "http://192.168.103.104:5000/api/sensor"
+#define SERVER_URL "http://192.168.0.101:5000/api/sensor"
 #define OFFLINE_FILE_PATH "/littlefs/offline_data.bin"
 
 static const char *TAG = "BH1750";
@@ -67,6 +67,13 @@ void sensor_task(void *pvParameters)
     // Lấy mốc nhịp ban đầu của FreeRTOS để đếm chu kỳ chính xác
     TickType_t xLastWakeTime = xTaskGetTickCount();
     const TickType_t xFrequency = pdMS_TO_TICKS(10000); // Chu kỳ chuẩn 10.000ms (10 giây)
+
+
+    int retry = 0;
+    while (boot_epoch_time == 0 && retry < 10) {
+    vTaskDelay(pdMS_TO_TICKS(500));
+    retry++;
+    }
 
     while (1) {
         // 1. Đọc cảm biến BH1750
