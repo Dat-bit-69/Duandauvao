@@ -17,10 +17,13 @@ def insert_sensor_data(lux, status, recorded_at):
         connection = mysql.connector.connect(**DB_CONFIG)
         if connection.is_connected(): 
             cursor = connection.cursor()
-            query = "INSERT INTO light_logs (lux, status, recorded_at) VALUES (%s, %s, %s)"      #hàm ghi lux với status vào bảng light_logs trong workbench
+            query = "INSERT IGNORE INTO light_logs (lux, status, recorded_at) VALUES (%s, %s, %s)"      #hàm ghi lux với status vào bảng light_logs trong workbench
             cursor.execute(query, (lux, status, recorded_at))        
             connection.commit()
-            print(f">>> [DB] Da luu vao MySQL: lux={lux}, status={status}, recorded_at={recorded_at}")
+            if cursor.rowcount > 0:
+                print(f">>> [DB] Da luu vao MySQL: lux={lux}, status={status}, recorded_at={recorded_at}")
+            else:
+                print(f">>> [DB] Du lieu da ton tai trong MySQL: lux={lux}, status={status}, recorded_at={recorded_at}")    
             cursor.close()
     except Error as e:
         print(f">>> [DB Lỗi] Khong the ghi vao MySQL: {e}")
@@ -44,6 +47,6 @@ def receive_data():
         return '', 400
 
 
-if __name__ == '__main__':#kiểm tra xem server đã được khởi động chưa, * gõ python backend.py trên terminal để khởi động
+if __name__ == '__main__':#kiểm tra xem server đã được khởi động chưa, * gõ python server.py trên terminal để khởi động
    
     app.run(host='0.0.0.0', port=5000)
